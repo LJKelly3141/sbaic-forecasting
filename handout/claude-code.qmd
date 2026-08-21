@@ -195,12 +195,12 @@ observations so we can simulate how it performs out of sample.
   one month ahead, six months ahead, and twelve months ahead
 
 ## Reasoning
-- For the one-month-ahead test, go back 13 months, estimate the method
-  on everything up to that point, and forecast one month forward
-- Move forward one month, re-estimate, forecast again. Repeat until you
-  have 12 one-month-ahead forecasts
-- Do the same for six months ahead, starting 18 months back
-- Do the same for twelve months ahead, starting 24 months back
+- Score the same 12 target months every time: August 2025 through
+  July 2026
+- One month ahead: to forecast August 2025, fit on everything through
+  July 2025. Then step forward a month, re-estimate, forecast again
+- Six months ahead: to forecast August 2025, fit through February 2025
+- Twelve months ahead: to forecast August 2025, fit through August 2024
 - Re-estimate at every step. Never let a fit see the month it is
   forecasting, or anything after it
 
