@@ -47,11 +47,11 @@ def layout(fig, height=580, legend=True):
         margin=dict(l=64, r=20, t=10, b=52),
         paper_bgcolor=SURFACE,
         plot_bgcolor=SURFACE,
-        font=dict(family=FONT, size=16, color=INK),
+        font=dict(family=FONT, size=19, color=INK),
         hoverlabel=dict(
             bgcolor="#FFFFFF",
             bordercolor=GRID,
-            font=dict(family=FONT, size=15, color=INK),
+            font=dict(family=FONT, size=17, color=INK),
         ),
         showlegend=legend,
         legend=dict(orientation="h", yanchor="bottom", y=1.0,
@@ -59,11 +59,11 @@ def layout(fig, height=580, legend=True):
         dragmode=False,
     )
     fig.update_xaxes(showgrid=False, linecolor=GRID, ticks="",
-                     title_font=dict(size=16, color=INK_SECOND),
-                     tickfont=dict(size=15, color=INK_SECOND))
+                     title_font=dict(size=19, color=INK_SECOND),
+                     tickfont=dict(size=18, color=INK_SECOND))
     fig.update_yaxes(gridcolor=GRID, zeroline=False, linecolor=GRID, ticks="",
-                     title_font=dict(size=16, color=INK_SECOND),
-                     tickfont=dict(size=15, color=INK_SECOND))
+                     title_font=dict(size=19, color=INK_SECOND),
+                     tickfont=dict(size=18, color=INK_SECOND))
     return fig
 
 
@@ -136,15 +136,14 @@ def backtest_chart(bt, periods, holdout=HOLDOUT):
         x = [r["label"] for r in rec]
         fig.add_trace(go.Scatter(
             x=x, y=[r["actual"] for r in rec], mode="lines+markers",
-            name="What actually happened", legendgroup="a",
-            showlegend=(col == 1),
+            name="Actual", showlegend=False,
             line=dict(color=ACTUAL, width=2.8), marker=dict(size=6),
             hovertext=[f"<b>{r['label']}</b><br>Actual {r['actual']:,.0f} cases"
                        for r in rec], hoverinfo="text",
         ), row=1, col=col)
         fig.add_trace(go.Scatter(
             x=x, y=[r["forecast"] for r in rec], mode="lines+markers",
-            name="Forecast", legendgroup="f", showlegend=(col == 1),
+            name="Forecast", showlegend=False,
             line=dict(color=FORECAST, width=2.8, dash="dash"),
             marker=dict(size=6, symbol="square"),
             hovertext=[f"<b>{r['label']}</b><br>Forecast {r['forecast']:,.0f} cases"
@@ -153,11 +152,102 @@ def backtest_chart(bt, periods, holdout=HOLDOUT):
             hoverinfo="text",
         ), row=1, col=col)
 
-    layout(fig, height=545, legend=True)
-    fig.update_annotations(font=dict(size=17, color=INK))
+    # Legend removed: it collided with the panel titles. The hover text
+    # names the series, which is what the review asked for.
+    layout(fig, height=545, legend=False)
+    # Subplot titles are annotations ABOVE each panel, so they need top margin.
+    # The shared layout() uses t=10, which clipped them at this font size.
+    fig.update_layout(margin=dict(l=64, r=20, t=52, b=52))
+    fig.update_annotations(font=dict(size=20, color=INK), yshift=6)
     fig.update_yaxes(title_text="Cases Sold", row=1, col=1, rangemode="tozero")
     fig.update_xaxes(tickangle=-45, nticks=5)
     write(fig, "backtest3")
+
+
+
+# ----------------------------------------------------------------- chart four
+def insample_chart(periods, months, cases):
+    """Fitted against actual over the whole history. Expect a good fit."""
+    idx = seasonal_index(months, cases)
+    des = cases / idx[months]
+    t = np.arange(len(cases))
+    b, a = np.polyfit(t, des, 1)
+    fitted = (a + b * t) * idx[months]
+    x = [f"{MONTH_ABBR[m-1]} {p[:4]}" for m, p in zip(months, periods)]
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=x, y=cases, mode="lines+markers", name="Actual",
+        line=dict(color=ACTUAL, width=2.5), marker=dict(size=5),
+        hovertext=[f"<b>{xx}</b><br>Actual {c:,.0f} cases"
+                   for xx, c in zip(x, cases)], hoverinfo="text"))
+    fig.add_trace(go.Scatter(
+        x=x, y=fitted, mode="lines", name="Fitted",
+        line=dict(color=FORECAST, width=2.5, dash="dash"),
+        hovertext=[f"<b>{xx}</b><br>Fitted {f:,.0f} cases<br>Off by {100*(f-c)/c:+.1f}%"
+                   for xx, f, c in zip(x, fitted, cases)], hoverinfo="text"))
+    layout(fig, height=575, legend=True)
+    fig.update_yaxes(title_text="Cases of Preserves", rangemode="tozero")
+    fig.update_xaxes(title_text="Month", tickangle=-45, nticks=16)
+    write(fig, "insample")
+    return float(np.mean(np.abs(fitted - cases) / cases) * 100)
+
+
+# ----------------------------------------------------------------- chart five
+def forward_chart(periods, months, cases, n=12):
+    """The actual deliverable: twelve months forward, fit on everything."""
+    last_m = int(months[-1]); last_y = int(periods[-1][:4])
+    fx, fy, lab = [], [], []
+    for h in range(1, n + 1):
+        m = ((last_m + h - 1) % 12) + 1
+        y = last_y + ((last_m + h - 1) // 12)
+        fx.append(f"{MONTH_ABBR[m-1]} {y}")
+        fy.append(float(fit_forecast(months, cases, m, horizon=h)[0]))
+        lab.append(h)
+
+    hx = [f"{MONTH_ABBR[m-1]} {p[:4]}" for m, p in zip(months[-24:], periods[-24:])]
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=hx, y=cases[-24:], mode="lines+markers", name="What we have sold",
+        line=dict(color=ACTUAL, width=2.5), marker=dict(size=5),
+        hovertext=[f"<b>{xx}</b><br>{c:,.0f} cases" for xx, c in zip(hx, cases[-24:])],
+        hoverinfo="text"))
+    # join the two series so the forecast starts where history ends
+    fig.add_trace(go.Scatter(
+        x=[hx[-1]] + fx, y=[float(cases[-1])] + fy, mode="lines+markers",
+        name="Forecast, next 12 months",
+        line=dict(color=FORECAST, width=2.5, dash="dash"),
+        marker=dict(size=7, symbol="square"),
+        hovertext=[""] + [f"<b>{xx}</b><br>Forecast {v:,.0f} cases<br>t+{h}"
+                          for xx, v, h in zip(fx, fy, lab)],
+        hoverinfo="text"))
+    layout(fig, height=575, legend=True)
+    fig.update_yaxes(title_text="Cases of Preserves", rangemode="tozero")
+    fig.update_xaxes(title_text="Month", tickangle=-45, nticks=14)
+    write(fig, "forward")
+    return list(zip(fx, fy))
+
+
+# ------------------------------------------------------------------ chart six
+def trend_chart(periods, cases):
+    """The little annual-average plot the review asked for on slide 16."""
+    yrs = {}
+    for p, c in zip(periods, cases):
+        yrs.setdefault(p[:4], []).append(c)
+    full = [(y, float(np.mean(v))) for y, v in sorted(yrs.items()) if len(v) == 12]
+    fig = go.Figure(go.Bar(
+        x=[y for y, _ in full], y=[v for _, v in full],
+        marker_color=FORECAST, width=0.55,
+        text=[f"{v:.0f}" for _, v in full], textposition="outside",
+        textfont=dict(size=20, color=INK),
+        hovertext=[f"<b>{y}</b><br>{v:,.0f} cases a month on average"
+                   for y, v in full], hoverinfo="text"))
+    layout(fig, height=330, legend=False)
+    fig.update_yaxes(title_text="", showticklabels=False, showgrid=False,
+                     rangemode="tozero")
+    fig.update_xaxes(title_text="")
+    write(fig, "trend")
+    return full
 
 
 def main():
@@ -168,6 +258,14 @@ def main():
 
     bt = backtest_multi(periods, months, cases)
     backtest_chart(bt, periods)
+    ins = insample_chart(periods, months, cases)
+    fwd = forward_chart(periods, months, cases)
+    tr  = trend_chart(periods, cases)
+    print(f"\nin-sample mean absolute error: {ins:.1f}%")
+    print("annual averages: " + "  ".join(f"{y}:{v:.0f}" for y, v in tr))
+    print("forward forecast:")
+    for lab, v in fwd:
+        print(f"  {lab:<10}{v:>8,.0f}")
 
     print(f"\n{HOLDOUT}-month test set, training = {60-HOLDOUT} months")
     for h in HORIZONS:

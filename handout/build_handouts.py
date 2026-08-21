@@ -28,13 +28,32 @@ DECK = os.path.join(ROOT, "slides", "webinar.qmd")
 ZIP_URL = "ljkelly3141.github.io/sbaic-forecasting"
 
 
+# Prompts are matched by their opening words, not by position. Position broke
+# the first time a fenced block was added to a slide: the CSV view on slide 6
+# silently shifted every index by one and the handouts would have shipped the
+# wrong prompts under the right headings.
+PROMPT_KEYS = {
+    "loose":    "Here's my general ledger for the last five years",
+    "extract":  "sold per month, by product",
+    "method":   "Now build me a method I can reuse",
+    "test":     "Now run a test on the forecasting method",
+    "buying":   "Now turn the forecast into a buying plan",
+}
+
+
 def prompts_from_deck():
-    """Return the fenced blocks from the deck, in slide order."""
+    """Pull each prompt out of the deck by matching its opening line."""
     src = open(DECK).read()
-    blocks = re.findall(r"```(?:markdown)?\n(.*?)```", src, re.S)
-    if len(blocks) < 7:
-        sys.exit(f"expected 7 fenced blocks in the deck, found {len(blocks)}")
-    return [b.rstrip() for b in blocks]
+    blocks = [b.rstrip() for b in re.findall(r"```(?:markdown)?\n(.*?)```", src, re.S)]
+    out = {}
+    for key, needle in PROMPT_KEYS.items():
+        hits = [b for b in blocks if needle in b]
+        if len(hits) != 1:
+            sys.exit(f"prompt '{key}': expected 1 block matching "
+                     f"{needle!r}, found {len(hits)}. The deck changed; "
+                     f"update PROMPT_KEYS.")
+        out[key] = hits[0]
+    return out
 
 
 def verbatim(text):
@@ -45,7 +64,7 @@ def verbatim(text):
 PREAMBLE = r"""---
 title: "%(title)s"
 subtitle: "%(subtitle)s"
-author: "Dr. Logan Kelly & Taylor Mueller | Small Business AI Center"
+author: "Logan Kelly, PhD & Taylor Mueller | Small Business AI Center | UW-River Falls"
 date: "2026-08-21"
 format:
   pdf:
@@ -85,173 +104,203 @@ format:
 
 
 def build_procedure(p):
-    bare, extract, method, rerun, test, buying = p[1], p[2], p[3], p[4], p[5], p[6]
+    bare, extract, method, test, buying = (
+        p["loose"], p["extract"], p["method"], p["test"], p["buying"])
     return (PREAMBLE % dict(
         title="No, AI Can't Predict Your Sales",
         # No backslash escapes here: YAML double-quoted strings reject them.
-        # Pandoc escapes the ampersand for LaTeX on its own.
         subtitle="The Written Procedure: Sales Forecasting and Inventory Planning",
     )) + f"""
-\\section{{A guess is a number. A forecast is a method.}}
+\\section{{What a forecast actually is}}
 
 Nobody can predict your sales, and neither can an AI. What you can build is a
-**procedure**: something you run the same way every month, score against what
-actually happened, and improve. That is what a lender is asking to see when they
-ask for projections.
+procedure.
 
-A forecast **is** a prediction. The difference is not that one sees the future.
-The difference is that one of them leaves a trail.
+\\begin{{quote}}
+\\textbf{{A forecast is a prediction that comes from a repeatable process, stated
+precisely enough to be scored, and improved over time.}}
+\\end{{quote}}
 
-**Four things make it a forecast rather than a guess.**
+A forecast \\textbf{{is}} a prediction. The difference is not that one sees the
+future. The difference is that one of them leaves a trail.
 
-- **Repeatable.** Written down as steps, so someone else runs it and gets your answer.
-- **Scoreable.** Tested on months you already know, so you know how wrong it usually is.
+- **Repeatable.** Written as steps, so someone else runs it and gets your answer.
+- **Scoreable.** Stated precisely enough that you can check it against what happened.
 - **Improvable.** Rerun next month with new data. The first run is the worst one you will ever do.
-- **Defensible.** When the bank asks how you got the number, you hand them the steps.
+
+That is what a lender is asking for when they ask for projections. Not a number.
+A number plus the method behind it.
 
 \\section{{Before you start}}
 
-- **Twelve months of sales history, minimum.** Two years or more is better, because
-  you need to see each calendar month at least twice to know what is seasonal.
-- **Whatever your system exports.** A general ledger, a sales report, a spreadsheet.
-  It does not need to be clean. Do not tidy it first.
+- **Twelve months of sales history, minimum.** Two years or more is better. You
+  need to see each calendar month at least twice to know what is seasonal.
+- **Whatever your system exports.** A general ledger, a sales report, a
+  spreadsheet. It does not need to be clean. Do not tidy it first.
+- **One product line to begin with.** The session forecasts preserves, not the
+  whole catalogue. Narrow first, generalise later.
 - **An AI assistant that accepts file uploads.**
 
-The single most common reason people never start is waiting until the data is
-tidy. Skip that. The mess is the normal case and the procedure below is built
-for it.
+The most common reason people never start is waiting until the data is tidy.
+Skip that. The mess is the normal case.
 
 \\section{{Step 1 --- What did we actually sell?}}
 
-\\subsection{{The prompt you would normally type}}
+\\subsection{{A prompt you might try}}
 
 {verbatim(bare)}
 
-There is nothing wrong with that as a question. The problem is that it leaves
-three decisions to the AI, silently:
+It will answer. It will also decide three things for you, silently: which rows
+count as a sale, whether the answer is in cases or jars, and whether the mirror
+entries in Accounts Receivable count.
 
-- Which rows count as a sale?
-- What unit is each row measured in?
-- Do the mirror entries in Accounts Receivable count?
+Is that acceptable? Sometimes. A loose prompt is a fine way to see what is in a
+file. But then one of two things has to happen: you add a layer of checking, or
+you write a prompt that specifies those answers yourself.
 
-It will answer all three for you, it will not tell you which way it went, and
-the answer will look exactly as confident as a correct one.
+\\subsection{{C.O.R.E., four parts of a prompt you can check}}
 
-\\subsection{{C.O.R.E. --- four parts of a prompt you can check}}
-
-- **Context.** What the AI cannot know about your business, because it is not in the file.
-- **Objective.** The one question, stated so that exactly one kind of answer satisfies it.
+- **Context.** What it cannot know but needs to. What you sell, in what units.
+- **Objective.** One narrow question, stated so exactly one kind of answer satisfies it.
 - **Reasoning.** The method you want used, named. This is the part people leave out.
-- **Evaluation.** How you will know it worked, and how you are going to check.
+- **Evaluation.** How you will know it worked.
 
-A vague prompt is not a shorter prompt. It is a prompt that hands your method to
-the model.
+One prompt, one job. A big question gets broken into several prompts.
 
-\\subsection{{The same question, asked so you can check it}}
+\\subsection{{The same prompt, using C.O.R.E.}}
 
 {verbatim(extract)}
 
-**Change the Context and Reasoning blocks to match your own books.** Your account
-names will differ. The three traps usually do not: double-counted mirror
-accounts, mixed units, and non-sales rows sitting in the same file.
+**Change Context and Reasoning to match your own books.** Your account names
+will differ. The three traps usually do not: double-counted mirror accounts,
+mixed units, and non-sales rows sitting in the same file.
 
-\\subsection{{What to check before you go on}}
+\\subsection{{How you will know if it is wrong}}
 
-- Do the monthly totals look like your business? Compare two or three months you remember.
-- Did it state the unit conversion it used?
-- Does the annual total roughly match your tax return?
+- **Does the annual total tie to something you already know?** Your tax return, your deposits.
+- **Do two or three months you remember look right?** You lived through them.
+- **Did it state the conversion it used?** If it did not say, it still made one.
 
-If a number looks wrong, say so and ask it to show the rows behind that month.
+Silence is not the absence of an assumption. If a number looks wrong, ask it to
+show the rows behind that month.
 
-\\section{{Step 2 --- What will we sell next month?}}
+\\section{{Step 2 --- What will we sell?}}
 
-Two things drive next month, and you already know both of them.
+Two things drive next month, and you already know both.
 
-- **Trend.** When it keeps doing something generally. Up, down, or flat, underneath the seasons.
-- **Seasonal variation.** When the time of year tells you how sales will vary. Every year, in the same direction.
+- **Trend.** The general direction underneath the seasons. Up, down or flat.
+- **Seasonal variation.** The time of year. Same direction every year.
 
-Neither is exotic. You already sense both. What you do not have is the number,
-and the number is what turns a feeling into a method.
+Neither is exotic. What you do not have is the number, and the number is what
+turns a feeling into a method.
 
-\\subsection{{Build the method and write it down}}
+\\subsection{{Build the method and document it}}
 
 {verbatim(method)}
 
-The two lines doing the work are *"pretend the last few months have not happened
-yet"* and *"write each step as a numbered instruction."* The first makes the test
-in the next section possible. The second is repeatability, in plain English.
+**This is the forecast, not the test.** It uses everything you have, holds
+nothing back, and produces the twelve months you would actually plan against.
+Testing is a separate job and it comes next. Confusing the two is the most
+common mistake in this whole procedure.
 
-\\subsection{{Run it again without touching it}}
+The line doing the work is *"write each step as a numbered instruction I could
+hand to someone else and have them get the same answer."* That is repeatability
+in plain English, and it is the definition from page one.
 
-{verbatim(rerun)}
+\\subsection{{Read the three plots before you trust anything}}
 
-Change only the dates. If you find yourself editing the method to get a better
-answer, you have stopped forecasting and started curve-fitting.
+- **Fitted against actual.** Does it track the shape of your history?
+- **The seasonal index.** Does it match a business you already know? A deep
+  January and a heavy Q4 should look right to you, or something is wrong upstream.
+- **The forecast.** Is the level plausible?
 
-\\subsection{{Test it the honest way}}
+\\section{{Testing it, the honest way}}
 
 {verbatim(test)}
 
+The load-bearing line is *"never let a fit see the month it is forecasting."*
+Without it the test is worthless, and it will look **better**, not worse. That is
+what makes it dangerous.
+
 \\subsection{{Reading the score}}
 
-**MAPE** is mean absolute percentage error, and it is simpler than it sounds.
-Take each forecast, ask how far off it was as a percent, throw away whether you
-were high or low, and average those percentages.
+**MAPE** is mean absolute percentage error. Take each forecast, ask how far off
+it was as a percent, drop the sign, and average.
 
-- **Percent, not units,** because a 30-case miss in your slowest month is much
-  worse than a 30-case miss in your busiest one.
-- **Absolute,** because if you keep the signs a month you overshot cancels a
-  month you undershot, and the average tells you the method is perfect when it
-  is not.
+- **Percent, not units,** because a 30-case miss in your slowest month is far
+  worse than a 30-case miss in your busiest.
+- **Absolute,** because if you keep the signs, an overshoot cancels an
+  undershoot and the average tells you the method is perfect when it is not.
 
-**A number to hold on to.** On the sample business in this session, the method
-misses by roughly 9 to 11 percent, and it gets worse the further ahead you look.
-That is what an honest method looks like. If yours comes back at 2 percent, you
-have almost certainly let the test see the answer.
+On the sample business the method scores **9.2\\% one month ahead, 10.0\\% at six
+months, and 10.5\\% at twelve.** Error growing with the horizon is the expected
+shape. If yours comes back at 2\\%, you have almost certainly let the test see
+the answer.
+
+There are other measures. We use this one because it is easy to interpret.
+
+\\section{{So how many do we make?}}
+
+The forecast is not the answer. It lands in the middle of what might happen, so
+roughly half the time reality comes in above it.
+
+Put the forecast next to what actually happens in that month:
+
+\\begin{{center}}
+\\begin{{tabular}}{{lrrr}}
+\\toprule
+\\textbf{{Month}} & \\textbf{{Forecast}} & \\textbf{{Lowest seen}} & \\textbf{{Highest seen}} \\\\
+\\midrule
+Aug 2026 & 485 & 266 & 500 \\\\
+Sep 2026 & 463 & 276 & 466 \\\\
+Oct 2026 & 560 & 292 & 626 \\\\
+Nov 2026 & 699 & 396 & 633 \\\\
+Dec 2026 & 667 & 339 & 605 \\\\
+Jan 2027 & 265 & 149 & 235 \\\\
+\\bottomrule
+\\end{{tabular}}
+\\end{{center}}
+
+**Nobody can tell you the buffer, and this handout will not try.** You know your
+supplier, your shelf and which mistake hurts you more. What the table does is
+put the forecast beside five years of reality for that same month so you can
+decide with something in front of you.
+
+Note what November says: the forecast is **higher than the best November on
+record.** That is what growth looks like, and it is also worth a second thought
+before you commit to it.
 
 \\section{{Step 3 --- What do we buy, and when?}}
 
 {verbatim(buying)}
 
 Everything in that Context block came from the owner, not the file. What a
-stockout costs you, what holding extra costs you, how long each input lasts. The
-AI cannot know any of it and it will not ask.
-
-\\subsection{{The order quantity is not the forecast}}
-
-This is the part that costs people money.
-
-A forecast lands in the middle of what might happen. That means roughly half the
-time, reality comes in above it. Order exactly the forecast and you run short
-every other month.
-
-**Order the forecast plus a cushion, and size the cushion from how wrong the
-method usually is.** On the sample business, a 783-case forecast becomes an order
-of about 907 once you want to be short only about one month in ten instead of
-one in two.
-
-How big a cushion is a business decision, not a statistical one. Ask which
-mistake hurts more: an empty shelf in your best month, or cash tied up in stock
-that is not moving.
+stockout costs, what holding extra costs, how long each input lasts, and how
+much stock you already have. The AI cannot know any of it and it will not ask.
 
 \\subsection{{Sort by shelf life first, then by price}}
 
-The sample business shows this cleanly. Cranberries swing 100 percent in price
-across the year, blueberries only 78 percent. The bigger discount belongs to
-cranberries, and it is taken zero times in five years, because cranberries last
-21 days and blueberries last a year.
+The sample business shows it cleanly. Cranberries swing **100\\%** in price across
+the year; blueberries only **78\\%**. The bigger discount belongs to cranberries,
+and it is taken **zero times in five years**, because cranberries last 21 days
+and blueberries last a year.
 
 The bigger discount is the one you can never take. The column that decides your
 buying calendar is not the price column.
 
 \\section{{Monday}}
 
-1. **Export twelve months of sales.** Whatever your system gives you. Messy is fine.
-2. **Ask for it by month, and say what a unit is.** That one sentence catches most of it.
-3. **Forecast a month you already know,** then score it. Ten minutes tells you whether to trust it.
+Three blocks of twenty minutes.
 
-Then put a recurring reminder on the first of the month. The whole point is the
-rerun.
+1. **Export your sales and get them by month.** Do not clean the export. Ask for
+   it by month, and say what a unit is.
+2. **Build the method and make it write the steps down.** Get your twelve months.
+3. **Test it on months you already know.** Now you have a number *and* how wrong
+   it usually is.
+
+An hour. Then you have something a lender can read.
+
+Put a reminder on the first of the month. The whole point is the rerun.
 
 \\section{{Files}}
 
@@ -263,15 +312,21 @@ Slides, this procedure, the Claude Code walkthrough, and the full sample ledger:
 
 \\vspace{{0.5em}}
 
-\\noindent\\textbf{{Dr. Logan Kelly}} · Codirector, Small Business AI Center · Professor of Economics, UW--River Falls\\\\
+\\noindent\\textbf{{Logan Kelly, PhD}} · Codirector, Small Business AI Center · Professor of Economics, UW--River Falls\\\\
 logan.kelly@business.wisconsin.edu · logan.kelly@uwrf.edu · 715-425-3335
 
 \\noindent\\textbf{{Taylor Mueller}} · Student AI Consultant, Small Business AI Center
+
+\\vspace{{0.4em}}
+
+\\noindent\\footnotesize Driftless Pantry, LLC is a synthetic business. The ledger is
+generated data, built so the answers are known and the forecasts can be scored.
 """
 
 
 def build_claude_code(p):
-    extract, method, test, buying = p[2], p[3], p[5], p[6]
+    extract, method, test, buying = (
+        p["extract"], p["method"], p["test"], p["buying"])
     return (PREAMBLE % dict(
         title="Repeat This Analysis Yourself",
         subtitle="Step by step, using Claude Code",
@@ -288,7 +343,7 @@ That changes what you end up holding.
 - Claude Code gives you **a script that produced the answer.** You can read it, rerun it next month, and hand it to your accountant.
 
 For a forecast you intend to show a lender, the script is the point. It is the
-difference between "the AI said 783" and "here is the procedure, here is what it
+difference between "the AI said 485" and "here is the procedure, here is what it
 scored on the last twelve months, run it yourself."
 
 \\section{{What you need}}
@@ -424,7 +479,8 @@ def main():
         with open(path, "w") as fh:
             fh.write(text)
         print(f"  wrote handout/{name}")
-    print(f"\nprompts mirrored verbatim from slides/webinar.qmd ({len(p)} blocks)")
+    print(f"\nprompts mirrored verbatim from slides/webinar.qmd "
+          f"({len(p)} matched by content)")
 
 
 if __name__ == "__main__":

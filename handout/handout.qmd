@@ -1,7 +1,7 @@
 ---
 title: "No, AI Can't Predict Your Sales"
 subtitle: "The Written Procedure: Sales Forecasting and Inventory Planning"
-author: "Dr. Logan Kelly & Taylor Mueller | Small Business AI Center"
+author: "Logan Kelly, PhD & Taylor Mueller | Small Business AI Center | UW-River Falls"
 date: "2026-08-21"
 format:
   pdf:
@@ -38,78 +38,82 @@ format:
 \end{center}
 
 
-\section{A guess is a number. A forecast is a method.}
+\section{What a forecast actually is}
 
 Nobody can predict your sales, and neither can an AI. What you can build is a
-**procedure**: something you run the same way every month, score against what
-actually happened, and improve. That is what a lender is asking to see when they
-ask for projections.
+procedure.
 
-A forecast **is** a prediction. The difference is not that one sees the future.
-The difference is that one of them leaves a trail.
+\begin{quote}
+\textbf{A forecast is a prediction that comes from a repeatable process, stated
+precisely enough to be scored, and improved over time.}
+\end{quote}
 
-**Four things make it a forecast rather than a guess.**
+A forecast \textbf{is} a prediction. The difference is not that one sees the
+future. The difference is that one of them leaves a trail.
 
-- **Repeatable.** Written down as steps, so someone else runs it and gets your answer.
-- **Scoreable.** Tested on months you already know, so you know how wrong it usually is.
+- **Repeatable.** Written as steps, so someone else runs it and gets your answer.
+- **Scoreable.** Stated precisely enough that you can check it against what happened.
 - **Improvable.** Rerun next month with new data. The first run is the worst one you will ever do.
-- **Defensible.** When the bank asks how you got the number, you hand them the steps.
+
+That is what a lender is asking for when they ask for projections. Not a number.
+A number plus the method behind it.
 
 \section{Before you start}
 
-- **Twelve months of sales history, minimum.** Two years or more is better, because
-  you need to see each calendar month at least twice to know what is seasonal.
-- **Whatever your system exports.** A general ledger, a sales report, a spreadsheet.
-  It does not need to be clean. Do not tidy it first.
+- **Twelve months of sales history, minimum.** Two years or more is better. You
+  need to see each calendar month at least twice to know what is seasonal.
+- **Whatever your system exports.** A general ledger, a sales report, a
+  spreadsheet. It does not need to be clean. Do not tidy it first.
+- **One product line to begin with.** The session forecasts preserves, not the
+  whole catalogue. Narrow first, generalise later.
 - **An AI assistant that accepts file uploads.**
 
-The single most common reason people never start is waiting until the data is
-tidy. Skip that. The mess is the normal case and the procedure below is built
-for it.
+The most common reason people never start is waiting until the data is tidy.
+Skip that. The mess is the normal case.
 
 \section{Step 1 --- What did we actually sell?}
 
-\subsection{The prompt you would normally type}
+\subsection{A prompt you might try}
 
 ```
 Here's my general ledger for the last five years.
 Give me total units sold per month.
 ```
 
-There is nothing wrong with that as a question. The problem is that it leaves
-three decisions to the AI, silently:
+It will answer. It will also decide three things for you, silently: which rows
+count as a sale, whether the answer is in cases or jars, and whether the mirror
+entries in Accounts Receivable count.
 
-- Which rows count as a sale?
-- What unit is each row measured in?
-- Do the mirror entries in Accounts Receivable count?
+Is that acceptable? Sometimes. A loose prompt is a fine way to see what is in a
+file. But then one of two things has to happen: you add a layer of checking, or
+you write a prompt that specifies those answers yourself.
 
-It will answer all three for you, it will not tell you which way it went, and
-the answer will look exactly as confident as a correct one.
+\subsection{C.O.R.E., four parts of a prompt you can check}
 
-\subsection{C.O.R.E. --- four parts of a prompt you can check}
-
-- **Context.** What the AI cannot know about your business, because it is not in the file.
-- **Objective.** The one question, stated so that exactly one kind of answer satisfies it.
+- **Context.** What it cannot know but needs to. What you sell, in what units.
+- **Objective.** One narrow question, stated so exactly one kind of answer satisfies it.
 - **Reasoning.** The method you want used, named. This is the part people leave out.
-- **Evaluation.** How you will know it worked, and how you are going to check.
+- **Evaluation.** How you will know it worked.
 
-A vague prompt is not a shorter prompt. It is a prompt that hands your method to
-the model.
+One prompt, one job. A big question gets broken into several prompts.
 
-\subsection{The same question, asked so you can check it}
+\subsection{The same prompt, using C.O.R.E.}
 
 ```
-Same question, but this time I want to be able to check your work.
+Here's my general ledger for the past five years. Give me total units
+sold per month, by product.
 
 ## Context
 - Small-batch preserves and granola maker, western Wisconsin
-- Five products, wholesale to grocers and co-ops, retail at markets and online
-- Raw export from my bookkeeping software, not cleaned up
+- Today we only care about the preserves: Wild Blueberry, Door County
+  Cherry, Cranberry Chutney. All 9 oz jars
 - Wholesale is booked in cases, retail is booked in jars, 12 jars to a case
+- Raw export from my bookkeeping software, not cleaned up
 
 ## Objective
-- Total cases sold per calendar month
-- One row per month, as a table
+- Total cases of preserves sold per calendar month
+- One row per month, with a column per product
+- One table
 
 ## Reasoning
 - Use only the Sales sections, 4000 Wholesale and 4100 Retail
@@ -124,118 +128,156 @@ Same question, but this time I want to be able to check your work.
 - What you would need from me to be more confident
 ```
 
-**Change the Context and Reasoning blocks to match your own books.** Your account
-names will differ. The three traps usually do not: double-counted mirror
-accounts, mixed units, and non-sales rows sitting in the same file.
+**Change Context and Reasoning to match your own books.** Your account names
+will differ. The three traps usually do not: double-counted mirror accounts,
+mixed units, and non-sales rows sitting in the same file.
 
-\subsection{What to check before you go on}
+\subsection{How you will know if it is wrong}
 
-- Do the monthly totals look like your business? Compare two or three months you remember.
-- Did it state the unit conversion it used?
-- Does the annual total roughly match your tax return?
+- **Does the annual total tie to something you already know?** Your tax return, your deposits.
+- **Do two or three months you remember look right?** You lived through them.
+- **Did it state the conversion it used?** If it did not say, it still made one.
 
-If a number looks wrong, say so and ask it to show the rows behind that month.
+Silence is not the absence of an assumption. If a number looks wrong, ask it to
+show the rows behind that month.
 
-\section{Step 2 --- What will we sell next month?}
+\section{Step 2 --- What will we sell?}
 
-Two things drive next month, and you already know both of them.
+Two things drive next month, and you already know both.
 
-- **Trend.** When it keeps doing something generally. Up, down, or flat, underneath the seasons.
-- **Seasonal variation.** When the time of year tells you how sales will vary. Every year, in the same direction.
+- **Trend.** The general direction underneath the seasons. Up, down or flat.
+- **Seasonal variation.** The time of year. Same direction every year.
 
-Neither is exotic. You already sense both. What you do not have is the number,
-and the number is what turns a feeling into a method.
+Neither is exotic. What you do not have is the number, and the number is what
+turns a feeling into a method.
 
-\subsection{Build the method and write it down}
+\subsection{Build the method and document it}
 
 ```
-Now build me a method I can reuse, and write it down.
+Now build me a method I can reuse to forecast sales, and document it.
 
 ## Context
-- Use only the monthly totals through April 2026
-- Pretend May, June and July have not happened yet, so I can test this
+- Use all five years of monthly preserve totals, August 2021 to July 2026
 - Two things drive my sales: the trend, and the seasonal variation
 - November is my biggest month, January is my smallest
 
 ## Objective
-- Forecast total cases for May 2026
-- Use only data through April 2026
+- Forecast total cases of preserves for each of the next 12 months,
+  August 2026 through July 2027
 
 ## Reasoning
 - Estimate the trend, setting the time of year aside
 - Estimate the seasonal variation: how far each calendar month runs
-  above or below a normal month
-- Combine the two to get May
+  above or below the monthly average
+- Combine the two to forecast each month, t+1 through t+12
 - Use arithmetic I can check by hand, no statistical packages
 - Write each step as a numbered instruction I could hand to someone
   else and have them get the same answer
 
 ## Evaluation
-- Tell me where this method is weakest
-- Tell me what would break it
+- Plot the fitted values against actual over the whole history
+- Plot the seasonal index
+- Plot the 12-month forecast
 ```
 
-The two lines doing the work are *"pretend the last few months have not happened
-yet"* and *"write each step as a numbered instruction."* The first makes the test
-in the next section possible. The second is repeatability, in plain English.
+**This is the forecast, not the test.** It uses everything you have, holds
+nothing back, and produces the twelve months you would actually plan against.
+Testing is a separate job and it comes next. Confusing the two is the most
+common mistake in this whole procedure.
 
-\subsection{Run it again without touching it}
+The line doing the work is *"write each step as a numbered instruction I could
+hand to someone else and have them get the same answer."* That is repeatability
+in plain English, and it is the definition from page one.
+
+\subsection{Read the three plots before you trust anything}
+
+- **Fitted against actual.** Does it track the shape of your history?
+- **The seasonal index.** Does it match a business you already know? A deep
+  January and a heavy Q4 should look right to you, or something is wrong upstream.
+- **The forecast.** Is the level plausible?
+
+\section{Testing it, the honest way}
 
 ```
-Now run your exact numbered steps again, with no changes,
-to forecast June 2026 using only data through May 2026.
-```
-
-Change only the dates. If you find yourself editing the method to get a better
-answer, you have stopped forecasting and started curve-fitting.
-
-\subsection{Test it the honest way}
-
-```
-Now test that method the way a bank would.
+Now run a test on the forecasting method. We are going to hold out
+observations so we can simulate how it performs out of sample.
 
 ## Context
-- I have 60 months of history, August 2021 through July 2026
-- I do not care how well it fits the past, I care how well it forecasts
-- Use the last 12 months as the test set
+- Same 60 months of preserve sales, August 2021 to July 2026
+- I do not care how well it fits the past. I care how well it forecasts
+- Use the exact numbered steps you already wrote, unchanged
 
 ## Objective
-- Forecast each of the 12 hidden months three ways: 1 month ahead,
-  6 months ahead, and 12 months ahead
-- Compare every forecast to what actually happened
+- Twelve true out-of-sample forecasts at each of three horizons:
+  one month ahead, six months ahead, and twelve months ahead
 
 ## Reasoning
-- For each test month, re-estimate the method using only data ending
-  h months before that month. Then forecast h months ahead
-- Step forward one month and repeat, all the way through the test set
-- Refit every time. Do not carry anything between steps
-- Use the exact numbered steps you already wrote, unchanged
-- Report mean absolute percentage error separately for each horizon,
-  and how many forecasts each one is based on
-- Show me the month-by-month table, not just the averages
+- For the one-month-ahead test, go back 13 months, estimate the method
+  on everything up to that point, and forecast one month forward
+- Move forward one month, re-estimate, forecast again. Repeat until you
+  have 12 one-month-ahead forecasts
+- Do the same for six months ahead, starting 18 months back
+- Do the same for twelve months ahead, starting 24 months back
+- Re-estimate at every step. Never let a fit see the month it is
+  forecasting, or anything after it
 
 ## Evaluation
-- Which months missed worst, and what they have in common
-- Whether the method runs high or low overall
-- What this says about how far ahead I should trust it
+- Mean absolute percentage error across the 12 forecasts, separately
+  for each horizon
+- A plot of forecast against actual for each horizon
 ```
+
+The load-bearing line is *"never let a fit see the month it is forecasting."*
+Without it the test is worthless, and it will look **better**, not worse. That is
+what makes it dangerous.
 
 \subsection{Reading the score}
 
-**MAPE** is mean absolute percentage error, and it is simpler than it sounds.
-Take each forecast, ask how far off it was as a percent, throw away whether you
-were high or low, and average those percentages.
+**MAPE** is mean absolute percentage error. Take each forecast, ask how far off
+it was as a percent, drop the sign, and average.
 
-- **Percent, not units,** because a 30-case miss in your slowest month is much
-  worse than a 30-case miss in your busiest one.
-- **Absolute,** because if you keep the signs a month you overshot cancels a
-  month you undershot, and the average tells you the method is perfect when it
-  is not.
+- **Percent, not units,** because a 30-case miss in your slowest month is far
+  worse than a 30-case miss in your busiest.
+- **Absolute,** because if you keep the signs, an overshoot cancels an
+  undershoot and the average tells you the method is perfect when it is not.
 
-**A number to hold on to.** On the sample business in this session, the method
-misses by roughly 9 to 11 percent, and it gets worse the further ahead you look.
-That is what an honest method looks like. If yours comes back at 2 percent, you
-have almost certainly let the test see the answer.
+On the sample business the method scores **9.2\% one month ahead, 10.0\% at six
+months, and 10.5\% at twelve.** Error growing with the horizon is the expected
+shape. If yours comes back at 2\%, you have almost certainly let the test see
+the answer.
+
+There are other measures. We use this one because it is easy to interpret.
+
+\section{So how many do we make?}
+
+The forecast is not the answer. It lands in the middle of what might happen, so
+roughly half the time reality comes in above it.
+
+Put the forecast next to what actually happens in that month:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Month} & \textbf{Forecast} & \textbf{Lowest seen} & \textbf{Highest seen} \\
+\midrule
+Aug 2026 & 485 & 266 & 500 \\
+Sep 2026 & 463 & 276 & 466 \\
+Oct 2026 & 560 & 292 & 626 \\
+Nov 2026 & 699 & 396 & 633 \\
+Dec 2026 & 667 & 339 & 605 \\
+Jan 2027 & 265 & 149 & 235 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+**Nobody can tell you the buffer, and this handout will not try.** You know your
+supplier, your shelf and which mistake hurts you more. What the table does is
+put the forecast beside five years of reality for that same month so you can
+decide with something in front of you.
+
+Note what November says: the forecast is **higher than the best November on
+record.** That is what growth looks like, and it is also worth a second thought
+before you commit to it.
 
 \section{Step 3 --- What do we buy, and when?}
 
@@ -243,22 +285,23 @@ have almost certainly let the test see the answer.
 Now turn the forecast into a buying plan.
 
 ## Context
-- Today is August 21, 2026, and November is my biggest month
+- Today is August 21, 2026. November is my biggest month
 - Every purchase line in the ledger has a SHELF LIFE (DAYS) column
 - Unit prices move with the season
 - If I run out in November I lose the sale and the shelf space
 - If I buy an ingredient too early it expires and I throw it away
 
 ## Objective
-- What to buy for the November run
+- What to buy for the November preserve run
 - How much of each
 - Which month to buy it in
 
 ## Reasoning
 - Start from the November forecast and work out what I need to make
-- For each input, find its shelf life and how its price moves month to month
+- For each input, find its shelf life and how its price moves month
+  to month
 - Split the inputs into ones I can buy ahead and ones I cannot
-- For the buy-ahead ones, name the cheapest month
+- For the buy-ahead ones, name the least expensive month
 - For the rest, give me the latest safe date to order
 
 ## Evaluation
@@ -267,44 +310,32 @@ Now turn the forecast into a buying plan.
 ```
 
 Everything in that Context block came from the owner, not the file. What a
-stockout costs you, what holding extra costs you, how long each input lasts. The
-AI cannot know any of it and it will not ask.
-
-\subsection{The order quantity is not the forecast}
-
-This is the part that costs people money.
-
-A forecast lands in the middle of what might happen. That means roughly half the
-time, reality comes in above it. Order exactly the forecast and you run short
-every other month.
-
-**Order the forecast plus a cushion, and size the cushion from how wrong the
-method usually is.** On the sample business, a 783-case forecast becomes an order
-of about 907 once you want to be short only about one month in ten instead of
-one in two.
-
-How big a cushion is a business decision, not a statistical one. Ask which
-mistake hurts more: an empty shelf in your best month, or cash tied up in stock
-that is not moving.
+stockout costs, what holding extra costs, how long each input lasts, and how
+much stock you already have. The AI cannot know any of it and it will not ask.
 
 \subsection{Sort by shelf life first, then by price}
 
-The sample business shows this cleanly. Cranberries swing 100 percent in price
-across the year, blueberries only 78 percent. The bigger discount belongs to
-cranberries, and it is taken zero times in five years, because cranberries last
-21 days and blueberries last a year.
+The sample business shows it cleanly. Cranberries swing **100\%** in price across
+the year; blueberries only **78\%**. The bigger discount belongs to cranberries,
+and it is taken **zero times in five years**, because cranberries last 21 days
+and blueberries last a year.
 
 The bigger discount is the one you can never take. The column that decides your
 buying calendar is not the price column.
 
 \section{Monday}
 
-1. **Export twelve months of sales.** Whatever your system gives you. Messy is fine.
-2. **Ask for it by month, and say what a unit is.** That one sentence catches most of it.
-3. **Forecast a month you already know,** then score it. Ten minutes tells you whether to trust it.
+Three blocks of twenty minutes.
 
-Then put a recurring reminder on the first of the month. The whole point is the
-rerun.
+1. **Export your sales and get them by month.** Do not clean the export. Ask for
+   it by month, and say what a unit is.
+2. **Build the method and make it write the steps down.** Get your twelve months.
+3. **Test it on months you already know.** Now you have a number *and* how wrong
+   it usually is.
+
+An hour. Then you have something a lender can read.
+
+Put a reminder on the first of the month. The whole point is the rerun.
 
 \section{Files}
 
@@ -316,7 +347,12 @@ Slides, this procedure, the Claude Code walkthrough, and the full sample ledger:
 
 \vspace{0.5em}
 
-\noindent\textbf{Dr. Logan Kelly} · Codirector, Small Business AI Center · Professor of Economics, UW--River Falls\\
+\noindent\textbf{Logan Kelly, PhD} · Codirector, Small Business AI Center · Professor of Economics, UW--River Falls\\
 logan.kelly@business.wisconsin.edu · logan.kelly@uwrf.edu · 715-425-3335
 
 \noindent\textbf{Taylor Mueller} · Student AI Consultant, Small Business AI Center
+
+\vspace{0.4em}
+
+\noindent\footnotesize Driftless Pantry, LLC is a synthetic business. The ledger is
+generated data, built so the answers are known and the forecasts can be scored.

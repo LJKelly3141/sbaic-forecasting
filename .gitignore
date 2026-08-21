@@ -68,3 +68,10 @@ data-pipeline/General_Ledger_Driftless_Pantry_Aug2021_Jul2026.CSV
 # marketing/, briefings/) none of which is published. Left local rather than
 # overwritten. docs/index.html is the public front door.
 README.md
+
+# Second-round verbal review, internal
+Logan Kelly*.txt
+*notes*GMT*.txt
+
+# Presenter rehearsal sandbox. Duplicates the ledger the bundle already ships.
+demo/live-session/

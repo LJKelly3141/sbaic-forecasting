@@ -84,12 +84,30 @@ def style_axes(ax, ygrid=True):
     ax.tick_params(length=0, labelsize=13)
 
 
-def load():
+# The case narrowed to preserves on 2026-08-21. Reasons, in order of weight:
+#
+#   1. The jars-to-cases conversion only works for preserves. All three are
+#      9 oz jars at 12 to a case. Granola is sold in 11 oz jars but the retail
+#      channel and pack size differ, so "12 jars to a case" was quietly wrong
+#      for two of the five SKUs.
+#   2. One product family is enough to teach the method, and the session says
+#      so out loud: this generalizes.
+#
+# The LEDGER still contains all five products. That is deliberate. A real
+# general ledger contains plenty you do not care about, and narrowing to the
+# rows you want is part of what the session teaches.
+PRESERVES = ("WBP", "DCC", "CRC")     # Wild Blueberry, Door County Cherry, Cranberry Chutney
+GRANOLA   = ("MPG", "HOG")            # out of scope for the forecast
+
+
+def load(products=PRESERVES):
+    """Monthly cases for the products in scope. Defaults to preserves."""
     with open(SRC) as fh:
         rows = list(csv.DictReader(fh))
     periods = [r["period"] for r in rows]
     months  = np.array([int(r["month"]) for r in rows])
-    cases   = np.array([float(r["total_cases"]) for r in rows])
+    cases   = np.array([sum(float(r["sold_" + p]) for p in products)
+                        for r in rows])
     return periods, months, cases
 
 

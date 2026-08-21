@@ -1,7 +1,7 @@
 ---
 title: "Repeat This Analysis Yourself"
 subtitle: "Step by step, using Claude Code"
-author: "Dr. Logan Kelly & Taylor Mueller | Small Business AI Center"
+author: "Logan Kelly, PhD & Taylor Mueller | Small Business AI Center | UW-River Falls"
 date: "2026-08-21"
 format:
   pdf:
@@ -50,7 +50,7 @@ That changes what you end up holding.
 - Claude Code gives you **a script that produced the answer.** You can read it, rerun it next month, and hand it to your accountant.
 
 For a forecast you intend to show a lender, the script is the point. It is the
-difference between "the AI said 783" and "here is the procedure, here is what it
+difference between "the AI said 485" and "here is the procedure, here is what it
 scored on the last twelve months, run it yourself."
 
 \section{What you need}
@@ -93,17 +93,20 @@ Paste the same C.O.R.E. prompt from the session, with one sentence added at the
 end so you get a script instead of a chat answer.
 
 ```
-Same question, but this time I want to be able to check your work.
+Here's my general ledger for the past five years. Give me total units
+sold per month, by product.
 
 ## Context
 - Small-batch preserves and granola maker, western Wisconsin
-- Five products, wholesale to grocers and co-ops, retail at markets and online
-- Raw export from my bookkeeping software, not cleaned up
+- Today we only care about the preserves: Wild Blueberry, Door County
+  Cherry, Cranberry Chutney. All 9 oz jars
 - Wholesale is booked in cases, retail is booked in jars, 12 jars to a case
+- Raw export from my bookkeeping software, not cleaned up
 
 ## Objective
-- Total cases sold per calendar month
-- One row per month, as a table
+- Total cases of preserves sold per calendar month
+- One row per month, with a column per product
+- One table
 
 ## Reasoning
 - Use only the Sales sections, 4000 Wholesale and 4100 Retail
@@ -141,30 +144,30 @@ protecting you in six months when you have forgotten why.
 \section{Step 2 --- Build the method, then test it}
 
 ```
-Now build me a method I can reuse, and write it down.
+Now build me a method I can reuse to forecast sales, and document it.
 
 ## Context
-- Use only the monthly totals through April 2026
-- Pretend May, June and July have not happened yet, so I can test this
+- Use all five years of monthly preserve totals, August 2021 to July 2026
 - Two things drive my sales: the trend, and the seasonal variation
 - November is my biggest month, January is my smallest
 
 ## Objective
-- Forecast total cases for May 2026
-- Use only data through April 2026
+- Forecast total cases of preserves for each of the next 12 months,
+  August 2026 through July 2027
 
 ## Reasoning
 - Estimate the trend, setting the time of year aside
 - Estimate the seasonal variation: how far each calendar month runs
-  above or below a normal month
-- Combine the two to get May
+  above or below the monthly average
+- Combine the two to forecast each month, t+1 through t+12
 - Use arithmetic I can check by hand, no statistical packages
 - Write each step as a numbered instruction I could hand to someone
   else and have them get the same answer
 
 ## Evaluation
-- Tell me where this method is weakest
-- Tell me what would break it
+- Plot the fitted values against actual over the whole history
+- Plot the seasonal index
+- Plot the 12-month forecast
 ```
 
 \noindent Then:
@@ -179,32 +182,32 @@ libraries.
 Now the part that matters. Paste the out-of-sample test:
 
 ```
-Now test that method the way a bank would.
+Now run a test on the forecasting method. We are going to hold out
+observations so we can simulate how it performs out of sample.
 
 ## Context
-- I have 60 months of history, August 2021 through July 2026
-- I do not care how well it fits the past, I care how well it forecasts
-- Use the last 12 months as the test set
+- Same 60 months of preserve sales, August 2021 to July 2026
+- I do not care how well it fits the past. I care how well it forecasts
+- Use the exact numbered steps you already wrote, unchanged
 
 ## Objective
-- Forecast each of the 12 hidden months three ways: 1 month ahead,
-  6 months ahead, and 12 months ahead
-- Compare every forecast to what actually happened
+- Twelve true out-of-sample forecasts at each of three horizons:
+  one month ahead, six months ahead, and twelve months ahead
 
 ## Reasoning
-- For each test month, re-estimate the method using only data ending
-  h months before that month. Then forecast h months ahead
-- Step forward one month and repeat, all the way through the test set
-- Refit every time. Do not carry anything between steps
-- Use the exact numbered steps you already wrote, unchanged
-- Report mean absolute percentage error separately for each horizon,
-  and how many forecasts each one is based on
-- Show me the month-by-month table, not just the averages
+- For the one-month-ahead test, go back 13 months, estimate the method
+  on everything up to that point, and forecast one month forward
+- Move forward one month, re-estimate, forecast again. Repeat until you
+  have 12 one-month-ahead forecasts
+- Do the same for six months ahead, starting 18 months back
+- Do the same for twelve months ahead, starting 24 months back
+- Re-estimate at every step. Never let a fit see the month it is
+  forecasting, or anything after it
 
 ## Evaluation
-- Which months missed worst, and what they have in common
-- Whether the method runs high or low overall
-- What this says about how far ahead I should trust it
+- Mean absolute percentage error across the 12 forecasts, separately
+  for each horizon
+- A plot of forecast against actual for each horizon
 ```
 
 \noindent Then:
@@ -231,22 +234,23 @@ or anything after it.
 Now turn the forecast into a buying plan.
 
 ## Context
-- Today is August 21, 2026, and November is my biggest month
+- Today is August 21, 2026. November is my biggest month
 - Every purchase line in the ledger has a SHELF LIFE (DAYS) column
 - Unit prices move with the season
 - If I run out in November I lose the sale and the shelf space
 - If I buy an ingredient too early it expires and I throw it away
 
 ## Objective
-- What to buy for the November run
+- What to buy for the November preserve run
 - How much of each
 - Which month to buy it in
 
 ## Reasoning
 - Start from the November forecast and work out what I need to make
-- For each input, find its shelf life and how its price moves month to month
+- For each input, find its shelf life and how its price moves month
+  to month
 - Split the inputs into ones I can buy ahead and ones I cannot
-- For the buy-ahead ones, name the cheapest month
+- For the buy-ahead ones, name the least expensive month
 - For the rest, give me the latest safe date to order
 
 ## Evaluation
