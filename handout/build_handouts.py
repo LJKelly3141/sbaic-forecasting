@@ -288,20 +288,6 @@ and blueberries last a year.
 The bigger discount is the one you can never take. The column that decides your
 buying calendar is not the price column.
 
-\\section{{Monday}}
-
-Three blocks of twenty minutes.
-
-1. **Export your sales and get them by month.** Do not clean the export. Ask for
-   it by month, and say what a unit is.
-2. **Build the method and make it write the steps down.** Get your twelve months.
-3. **Test it on months you already know.** Now you have a number *and* how wrong
-   it usually is.
-
-An hour. Then you have something a lender can read.
-
-Put a reminder on the first of the month. The whole point is the rerun.
-
 \\section{{Files}}
 
 Slides, this procedure, the Claude Code walkthrough, and the full sample ledger:
