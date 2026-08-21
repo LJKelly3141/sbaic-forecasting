@@ -1,0 +1,296 @@
+---
+title: "Repeat This Analysis Yourself"
+subtitle: "Step by step, using Claude Code"
+author: "Dr. Logan Kelly & Taylor Mueller | Small Business AI Center"
+date: "2026-08-21"
+format:
+  pdf:
+    documentclass: article
+    geometry:
+      - margin=0.8in
+    fontsize: 10pt
+    colorlinks: true
+    linkcolor: uwrfred
+    urlcolor: uwrfred
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{xcolor}
+        \definecolor{uwrfred}{HTML}{BE0F34}
+        \definecolor{shadecolor}{HTML}{F5F5F5}
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.2em}
+        \usepackage{titlesec}
+        \titleformat{\section}{\large\bfseries\color{uwrfred}}{}{0em}{}[\vspace{-0.3em}\rule{\textwidth}{0.5pt}]
+        \titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+        \titlespacing*{\section}{0pt}{1.1em}{0.4em}
+        \titlespacing*{\subsection}{0pt}{0.7em}{0.2em}
+        \usepackage{fancyhdr}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyfoot[C]{\small\color{gray} Small Business AI Center}
+        \fancyfoot[R]{\small\color{gray}\thepage}
+        \renewcommand{\headrulewidth}{0pt}
+---
+
+\begin{center}
+{\small Small Business AI Center · Capital Readiness Program \& SSBCI · Office of Business \& Entrepreneurship}
+\end{center}
+
+
+\section{Why Claude Code and not a chat window}
+
+In the session we did this in a chat assistant, which is the right place to
+start. Claude Code is the same idea with one difference that matters: it writes
+and runs actual code on your own machine, on your own files.
+
+That changes what you end up holding.
+
+- A chat assistant gives you **an answer.** You have to trust it.
+- Claude Code gives you **a script that produced the answer.** You can read it, rerun it next month, and hand it to your accountant.
+
+For a forecast you intend to show a lender, the script is the point. It is the
+difference between "the AI said 783" and "here is the procedure, here is what it
+scored on the last twelve months, run it yourself."
+
+\section{What you need}
+
+- **Claude Code.** Install instructions: \href{https://claude.com/claude-code}{claude.com/claude-code}
+- **Python 3.** macOS has it. On Windows, install from python.org.
+- **The sample ledger** from the download bundle, or your own sales export.
+
+\section{Set up a folder}
+
+Make an empty folder, put the data file in it, and start Claude Code there.
+
+```
+mkdir forecasting-practice
+cd forecasting-practice
+# copy General_Ledger_Driftless_Pantry_Aug2021_Jul2026.CSV into this folder
+claude
+```
+
+Everything below is typed at the Claude Code prompt. It will ask permission
+before it writes or runs anything. Read what it proposes and say yes.
+
+\section{Step 0 --- Look before you leap}
+
+```
+Look at General_Ledger_Driftless_Pantry_Aug2021_Jul2026.CSV without
+loading the whole thing. Show me the first 15 lines, then tell me:
+how many rows, what the columns are, where the real header row is,
+what account sections exist, and what units appear in the UOM column.
+Do not write any analysis code yet.
+```
+
+You should learn that the header is not row 1, that there are twenty account
+sections stacked in one column, and that the units column mixes cases and jars.
+That is a normal accounting export, not a broken file.
+
+\section{Step 1 --- Extract monthly sales, as a script}
+
+Paste the same C.O.R.E. prompt from the session, with one sentence added at the
+end so you get a script instead of a chat answer.
+
+```
+Same question, but this time I want to be able to check your work.
+
+## Context
+- Small-batch preserves and granola maker, western Wisconsin
+- Five products, wholesale to grocers and co-ops, retail at markets and online
+- Raw export from my bookkeeping software, not cleaned up
+- Wholesale is booked in cases, retail is booked in jars, 12 jars to a case
+
+## Objective
+- Total cases sold per calendar month
+- One row per month, as a table
+
+## Reasoning
+- Use only the Sales sections, 4000 Wholesale and 4100 Retail
+- Ignore Accounts Receivable, it mirrors wholesale and would double count
+- Ignore Returns and Spoilage, neither is a sale
+- Convert jars to cases at 12 to 1, and state the conversion you used
+- Show each step
+
+## Evaluation
+- What in this file could still make these totals wrong
+- Any rows you dropped, and why
+- What you would need from me to be more confident
+```
+
+\noindent Then add:
+
+```
+Write this as a Python script called extract_sales.py that saves
+monthly_sales.csv, rather than doing the arithmetic in your reply.
+Print the monthly table when it runs so I can see it.
+```
+
+**Check it before moving on.** Ask for the guardrail explicitly:
+
+```
+Add a check to extract_sales.py that fails loudly if the wholesale
+row count does not equal the Accounts Receivable row count, or if any
+sales row has a unit other than cases or jars. I would rather it stop
+than quietly give me a wrong number.
+```
+
+That check is the whole lesson from step 1, turned into code that will still be
+protecting you in six months when you have forgotten why.
+
+\section{Step 2 --- Build the method, then test it}
+
+```
+Now build me a method I can reuse, and write it down.
+
+## Context
+- Use only the monthly totals through April 2026
+- Pretend May, June and July have not happened yet, so I can test this
+- Two things drive my sales: the trend, and the seasonal variation
+- November is my biggest month, January is my smallest
+
+## Objective
+- Forecast total cases for May 2026
+- Use only data through April 2026
+
+## Reasoning
+- Estimate the trend, setting the time of year aside
+- Estimate the seasonal variation: how far each calendar month runs
+  above or below a normal month
+- Combine the two to get May
+- Use arithmetic I can check by hand, no statistical packages
+- Write each step as a numbered instruction I could hand to someone
+  else and have them get the same answer
+
+## Evaluation
+- Tell me where this method is weakest
+- Tell me what would break it
+```
+
+\noindent Then:
+
+```
+Write this as forecast.py. It should read monthly_sales.csv, and
+have one function that takes a history and a target month and returns
+the forecast. Keep it to arithmetic I can follow. No forecasting
+libraries.
+```
+
+Now the part that matters. Paste the out-of-sample test:
+
+```
+Now test that method the way a bank would.
+
+## Context
+- I have 60 months of history, August 2021 through July 2026
+- I do not care how well it fits the past, I care how well it forecasts
+- Use the last 12 months as the test set
+
+## Objective
+- Forecast each of the 12 hidden months three ways: 1 month ahead,
+  6 months ahead, and 12 months ahead
+- Compare every forecast to what actually happened
+
+## Reasoning
+- For each test month, re-estimate the method using only data ending
+  h months before that month. Then forecast h months ahead
+- Step forward one month and repeat, all the way through the test set
+- Refit every time. Do not carry anything between steps
+- Use the exact numbered steps you already wrote, unchanged
+- Report mean absolute percentage error separately for each horizon,
+  and how many forecasts each one is based on
+- Show me the month-by-month table, not just the averages
+
+## Evaluation
+- Which months missed worst, and what they have in common
+- Whether the method runs high or low overall
+- What this says about how far ahead I should trust it
+```
+
+\noindent Then:
+
+```
+Add this to forecast.py as a backtest function and print a table:
+one row per horizon, with the MAPE and how many forecasts it is based on.
+Then plot forecast against actual for each horizon and save it as a PNG.
+```
+
+**Where this usually goes wrong.** The most common bug is letting the fit see
+the month it is forecasting. If your MAPE comes back very low, say this:
+
+```
+Prove the backtest is not leaking. For each horizon, print the last
+month included in the fit and the month being forecast, for the first
+and last forecast. I want to confirm the fit never sees its own target
+or anything after it.
+```
+
+\section{Step 3 --- Turn the forecast into a buying plan}
+
+```
+Now turn the forecast into a buying plan.
+
+## Context
+- Today is August 21, 2026, and November is my biggest month
+- Every purchase line in the ledger has a SHELF LIFE (DAYS) column
+- Unit prices move with the season
+- If I run out in November I lose the sale and the shelf space
+- If I buy an ingredient too early it expires and I throw it away
+
+## Objective
+- What to buy for the November run
+- How much of each
+- Which month to buy it in
+
+## Reasoning
+- Start from the November forecast and work out what I need to make
+- For each input, find its shelf life and how its price moves month to month
+- Split the inputs into ones I can buy ahead and ones I cannot
+- For the buy-ahead ones, name the cheapest month
+- For the rest, give me the latest safe date to order
+
+## Evaluation
+- Tell me which of these recommendations rest on something you assumed
+  rather than something you read in the file
+```
+
+\noindent Then:
+
+```
+Write this as buying_plan.py. Pull the shelf life and unit prices
+straight from the ledger rather than hard-coding them, and print which
+inputs I can buy ahead and which I cannot.
+```
+
+\section{Doing it again next month}
+
+That is the payoff. You now have three scripts and a folder.
+
+```
+I have an updated export with one more month in it. Rerun the whole
+pipeline, and tell me two things: what the new forecast is, and whether
+the backtest error got better or worse than last month.
+```
+
+If the error is drifting up, the method is going stale and something in the
+business has changed. That is useful information, and you only get it because
+you wrote the score down the first time.
+
+\section{Two habits worth keeping}
+
+- **Make it fail loudly.** Anything that silently drops rows will eventually
+  cost you money. Ask for hard errors, not warnings.
+- **Never let it fill in missing data without telling you.** If a month is
+  missing from your export, you want to know, not to receive a smoothed estimate
+  that looks like a measurement.
+
+\section{Files}
+
+\begin{center}
+\Large\textbf{\href{https://ljkelly3141.github.io/sbaic-forecasting}{ljkelly3141.github.io/sbaic-forecasting}}
+\end{center}
+
+\vspace{0.5em}
+
+\noindent\textbf{Dr. Logan Kelly} · Codirector, Small Business AI Center · Professor of Economics, UW--River Falls\\
+logan.kelly@business.wisconsin.edu · logan.kelly@uwrf.edu · 715-425-3335

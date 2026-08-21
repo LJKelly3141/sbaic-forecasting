@@ -1,0 +1,322 @@
+---
+title: "No, AI Can't Predict Your Sales"
+subtitle: "The Written Procedure: Sales Forecasting and Inventory Planning"
+author: "Dr. Logan Kelly & Taylor Mueller | Small Business AI Center"
+date: "2026-08-21"
+format:
+  pdf:
+    documentclass: article
+    geometry:
+      - margin=0.8in
+    fontsize: 10pt
+    colorlinks: true
+    linkcolor: uwrfred
+    urlcolor: uwrfred
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{xcolor}
+        \definecolor{uwrfred}{HTML}{BE0F34}
+        \definecolor{shadecolor}{HTML}{F5F5F5}
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.2em}
+        \usepackage{titlesec}
+        \titleformat{\section}{\large\bfseries\color{uwrfred}}{}{0em}{}[\vspace{-0.3em}\rule{\textwidth}{0.5pt}]
+        \titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+        \titlespacing*{\section}{0pt}{1.1em}{0.4em}
+        \titlespacing*{\subsection}{0pt}{0.7em}{0.2em}
+        \usepackage{fancyhdr}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyfoot[C]{\small\color{gray} Small Business AI Center}
+        \fancyfoot[R]{\small\color{gray}\thepage}
+        \renewcommand{\headrulewidth}{0pt}
+---
+
+\begin{center}
+{\small Small Business AI Center · Capital Readiness Program \& SSBCI · Office of Business \& Entrepreneurship}
+\end{center}
+
+
+\section{A guess is a number. A forecast is a method.}
+
+Nobody can predict your sales, and neither can an AI. What you can build is a
+**procedure**: something you run the same way every month, score against what
+actually happened, and improve. That is what a lender is asking to see when they
+ask for projections.
+
+A forecast **is** a prediction. The difference is not that one sees the future.
+The difference is that one of them leaves a trail.
+
+**Four things make it a forecast rather than a guess.**
+
+- **Repeatable.** Written down as steps, so someone else runs it and gets your answer.
+- **Scoreable.** Tested on months you already know, so you know how wrong it usually is.
+- **Improvable.** Rerun next month with new data. The first run is the worst one you will ever do.
+- **Defensible.** When the bank asks how you got the number, you hand them the steps.
+
+\section{Before you start}
+
+- **Twelve months of sales history, minimum.** Two years or more is better, because
+  you need to see each calendar month at least twice to know what is seasonal.
+- **Whatever your system exports.** A general ledger, a sales report, a spreadsheet.
+  It does not need to be clean. Do not tidy it first.
+- **An AI assistant that accepts file uploads.**
+
+The single most common reason people never start is waiting until the data is
+tidy. Skip that. The mess is the normal case and the procedure below is built
+for it.
+
+\section{Step 1 --- What did we actually sell?}
+
+\subsection{The prompt you would normally type}
+
+```
+Here's my general ledger for the last five years.
+Give me total units sold per month.
+```
+
+There is nothing wrong with that as a question. The problem is that it leaves
+three decisions to the AI, silently:
+
+- Which rows count as a sale?
+- What unit is each row measured in?
+- Do the mirror entries in Accounts Receivable count?
+
+It will answer all three for you, it will not tell you which way it went, and
+the answer will look exactly as confident as a correct one.
+
+\subsection{C.O.R.E. --- four parts of a prompt you can check}
+
+- **Context.** What the AI cannot know about your business, because it is not in the file.
+- **Objective.** The one question, stated so that exactly one kind of answer satisfies it.
+- **Reasoning.** The method you want used, named. This is the part people leave out.
+- **Evaluation.** How you will know it worked, and how you are going to check.
+
+A vague prompt is not a shorter prompt. It is a prompt that hands your method to
+the model.
+
+\subsection{The same question, asked so you can check it}
+
+```
+Same question, but this time I want to be able to check your work.
+
+## Context
+- Small-batch preserves and granola maker, western Wisconsin
+- Five products, wholesale to grocers and co-ops, retail at markets and online
+- Raw export from my bookkeeping software, not cleaned up
+- Wholesale is booked in cases, retail is booked in jars, 12 jars to a case
+
+## Objective
+- Total cases sold per calendar month
+- One row per month, as a table
+
+## Reasoning
+- Use only the Sales sections, 4000 Wholesale and 4100 Retail
+- Ignore Accounts Receivable, it mirrors wholesale and would double count
+- Ignore Returns and Spoilage, neither is a sale
+- Convert jars to cases at 12 to 1, and state the conversion you used
+- Show each step
+
+## Evaluation
+- What in this file could still make these totals wrong
+- Any rows you dropped, and why
+- What you would need from me to be more confident
+```
+
+**Change the Context and Reasoning blocks to match your own books.** Your account
+names will differ. The three traps usually do not: double-counted mirror
+accounts, mixed units, and non-sales rows sitting in the same file.
+
+\subsection{What to check before you go on}
+
+- Do the monthly totals look like your business? Compare two or three months you remember.
+- Did it state the unit conversion it used?
+- Does the annual total roughly match your tax return?
+
+If a number looks wrong, say so and ask it to show the rows behind that month.
+
+\section{Step 2 --- What will we sell next month?}
+
+Two things drive next month, and you already know both of them.
+
+- **Trend.** When it keeps doing something generally. Up, down, or flat, underneath the seasons.
+- **Seasonal variation.** When the time of year tells you how sales will vary. Every year, in the same direction.
+
+Neither is exotic. You already sense both. What you do not have is the number,
+and the number is what turns a feeling into a method.
+
+\subsection{Build the method and write it down}
+
+```
+Now build me a method I can reuse, and write it down.
+
+## Context
+- Use only the monthly totals through April 2026
+- Pretend May, June and July have not happened yet, so I can test this
+- Two things drive my sales: the trend, and the seasonal variation
+- November is my biggest month, January is my smallest
+
+## Objective
+- Forecast total cases for May 2026
+- Use only data through April 2026
+
+## Reasoning
+- Estimate the trend, setting the time of year aside
+- Estimate the seasonal variation: how far each calendar month runs
+  above or below a normal month
+- Combine the two to get May
+- Use arithmetic I can check by hand, no statistical packages
+- Write each step as a numbered instruction I could hand to someone
+  else and have them get the same answer
+
+## Evaluation
+- Tell me where this method is weakest
+- Tell me what would break it
+```
+
+The two lines doing the work are *"pretend the last few months have not happened
+yet"* and *"write each step as a numbered instruction."* The first makes the test
+in the next section possible. The second is repeatability, in plain English.
+
+\subsection{Run it again without touching it}
+
+```
+Now run your exact numbered steps again, with no changes,
+to forecast June 2026 using only data through May 2026.
+```
+
+Change only the dates. If you find yourself editing the method to get a better
+answer, you have stopped forecasting and started curve-fitting.
+
+\subsection{Test it the honest way}
+
+```
+Now test that method the way a bank would.
+
+## Context
+- I have 60 months of history, August 2021 through July 2026
+- I do not care how well it fits the past, I care how well it forecasts
+- Use the last 12 months as the test set
+
+## Objective
+- Forecast each of the 12 hidden months three ways: 1 month ahead,
+  6 months ahead, and 12 months ahead
+- Compare every forecast to what actually happened
+
+## Reasoning
+- For each test month, re-estimate the method using only data ending
+  h months before that month. Then forecast h months ahead
+- Step forward one month and repeat, all the way through the test set
+- Refit every time. Do not carry anything between steps
+- Use the exact numbered steps you already wrote, unchanged
+- Report mean absolute percentage error separately for each horizon,
+  and how many forecasts each one is based on
+- Show me the month-by-month table, not just the averages
+
+## Evaluation
+- Which months missed worst, and what they have in common
+- Whether the method runs high or low overall
+- What this says about how far ahead I should trust it
+```
+
+\subsection{Reading the score}
+
+**MAPE** is mean absolute percentage error, and it is simpler than it sounds.
+Take each forecast, ask how far off it was as a percent, throw away whether you
+were high or low, and average those percentages.
+
+- **Percent, not units,** because a 30-case miss in your slowest month is much
+  worse than a 30-case miss in your busiest one.
+- **Absolute,** because if you keep the signs a month you overshot cancels a
+  month you undershot, and the average tells you the method is perfect when it
+  is not.
+
+**A number to hold on to.** On the sample business in this session, the method
+misses by roughly 9 to 11 percent, and it gets worse the further ahead you look.
+That is what an honest method looks like. If yours comes back at 2 percent, you
+have almost certainly let the test see the answer.
+
+\section{Step 3 --- What do we buy, and when?}
+
+```
+Now turn the forecast into a buying plan.
+
+## Context
+- Today is August 21, 2026, and November is my biggest month
+- Every purchase line in the ledger has a SHELF LIFE (DAYS) column
+- Unit prices move with the season
+- If I run out in November I lose the sale and the shelf space
+- If I buy an ingredient too early it expires and I throw it away
+
+## Objective
+- What to buy for the November run
+- How much of each
+- Which month to buy it in
+
+## Reasoning
+- Start from the November forecast and work out what I need to make
+- For each input, find its shelf life and how its price moves month to month
+- Split the inputs into ones I can buy ahead and ones I cannot
+- For the buy-ahead ones, name the cheapest month
+- For the rest, give me the latest safe date to order
+
+## Evaluation
+- Tell me which of these recommendations rest on something you assumed
+  rather than something you read in the file
+```
+
+Everything in that Context block came from the owner, not the file. What a
+stockout costs you, what holding extra costs you, how long each input lasts. The
+AI cannot know any of it and it will not ask.
+
+\subsection{The order quantity is not the forecast}
+
+This is the part that costs people money.
+
+A forecast lands in the middle of what might happen. That means roughly half the
+time, reality comes in above it. Order exactly the forecast and you run short
+every other month.
+
+**Order the forecast plus a cushion, and size the cushion from how wrong the
+method usually is.** On the sample business, a 783-case forecast becomes an order
+of about 907 once you want to be short only about one month in ten instead of
+one in two.
+
+How big a cushion is a business decision, not a statistical one. Ask which
+mistake hurts more: an empty shelf in your best month, or cash tied up in stock
+that is not moving.
+
+\subsection{Sort by shelf life first, then by price}
+
+The sample business shows this cleanly. Cranberries swing 100 percent in price
+across the year, blueberries only 78 percent. The bigger discount belongs to
+cranberries, and it is taken zero times in five years, because cranberries last
+21 days and blueberries last a year.
+
+The bigger discount is the one you can never take. The column that decides your
+buying calendar is not the price column.
+
+\section{Monday}
+
+1. **Export twelve months of sales.** Whatever your system gives you. Messy is fine.
+2. **Ask for it by month, and say what a unit is.** That one sentence catches most of it.
+3. **Forecast a month you already know,** then score it. Ten minutes tells you whether to trust it.
+
+Then put a recurring reminder on the first of the month. The whole point is the
+rerun.
+
+\section{Files}
+
+Slides, this procedure, the Claude Code walkthrough, and the full sample ledger:
+
+\begin{center}
+\Large\textbf{\href{https://ljkelly3141.github.io/sbaic-forecasting}{ljkelly3141.github.io/sbaic-forecasting}}
+\end{center}
+
+\vspace{0.5em}
+
+\noindent\textbf{Dr. Logan Kelly} · Codirector, Small Business AI Center · Professor of Economics, UW--River Falls\\
+logan.kelly@business.wisconsin.edu · logan.kelly@uwrf.edu · 715-425-3335
+
+\noindent\textbf{Taylor Mueller} · Student AI Consultant, Small Business AI Center

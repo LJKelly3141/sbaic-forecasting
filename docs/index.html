@@ -1,0 +1,105 @@
+<title>No, AI Can't Predict Your Sales</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Slides, written procedure, Claude Code walkthrough and sample data from the Small Business AI Center forecasting session.">
+<style>
+  :root {
+    --red: #BE0F34; --ink: #1a1a1a; --muted: #5c5c5c;
+    --bg: #ffffff; --card: #f6f6f6; --line: #e2e2e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --red: #FF5570; --ink: #f2f2f2; --muted: #a8a8a8;
+      --bg: #141414; --card: #1e1e1e; --line: #333;
+    }
+  }
+  :root[data-theme="dark"] {
+    --red: #FF5570; --ink: #f2f2f2; --muted: #a8a8a8;
+    --bg: #141414; --card: #1e1e1e; --line: #333;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    padding: 3rem 1.25rem 4rem;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; }
+  .kicker {
+    font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: .6rem;
+  }
+  h1 {
+    font-size: clamp(1.9rem, 5.5vw, 3rem); line-height: 1.1;
+    margin: 0 0 .4rem; color: var(--red);
+  }
+  .sub { font-size: 1.12rem; color: var(--muted); margin: 0 0 2rem; }
+  .cta {
+    display: block; text-align: center; text-decoration: none;
+    background: var(--red); color: #fff; padding: 1.1rem 1.5rem;
+    font-size: 1.15rem; font-weight: 700; border-radius: 6px;
+    margin: 0 0 .6rem;
+  }
+  .cta:hover { filter: brightness(1.08); }
+  .cta .size { display: block; font-size: .8rem; font-weight: 400; opacity: .85; margin-top: .2rem; }
+  .direct { font-size: .9rem; color: var(--muted); text-align: center; margin: 0 0 2.5rem; }
+  .direct a { color: var(--red); }
+  h2 { font-size: 1.05rem; margin: 2rem 0 .8rem; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 6px; padding: .9rem 1.1rem; margin-bottom: .6rem;
+  }
+  li b { display: block; }
+  li span { color: var(--muted); font-size: .93rem; }
+  footer {
+    margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+    font-size: .88rem; color: var(--muted);
+  }
+  footer a { color: var(--red); }
+</style>
+
+<div class="wrap">
+  <p class="kicker">Small Business AI Center</p>
+  <h1>No, AI Can&rsquo;t Predict Your Sales</h1>
+  <p class="sub">But it can help you build a forecast you can defend. Everything
+  from the 21 August 2026 session, in one download.</p>
+
+  <a class="cta" href="sbaic-forecasting-webinar.zip">
+    Download everything
+    <span class="size">ZIP &middot; 3.6 MB &middot; slides, both handouts, sample data</span>
+  </a>
+  <p class="direct">Or grab just the
+    <a href="sbaic-forecasting-webinar.zip">bundle</a> and open <code>slides/</code> in any browser.</p>
+
+  <h2>What&rsquo;s inside</h2>
+  <ul>
+    <li><b>The slide deck</b><span>A single web page. Works offline, charts
+      respond to hover, nothing to install.</span></li>
+    <li><b>The Written Procedure</b><span>The whole method with every prompt
+      ready to paste. Start here.</span></li>
+    <li><b>Repeat This Analysis With Claude Code</b><span>The same analysis on
+      your own machine, so you end up with a script instead of an answer.</span></li>
+    <li><b>The sample ledger</b><span>Five years, five products, sixty months,
+      exported the messy way on purpose.</span></li>
+  </ul>
+
+  <h2>Where to start</h2>
+  <ul>
+    <li><b>1. Export twelve months of your own sales</b><span>Whatever your
+      system gives you. Do not tidy it first.</span></li>
+    <li><b>2. Ask for it by month, and say what a unit is</b><span>That one
+      sentence catches most of what goes wrong.</span></li>
+    <li><b>3. Forecast a month you already know</b><span>Then score it. Ten
+      minutes tells you whether to trust it.</span></li>
+  </ul>
+
+  <footer>
+    <p><b>Dr. Logan Kelly</b> &middot; Codirector, Small Business AI Center
+    &middot; Professor of Economics, UW&ndash;River Falls<br>
+    <a href="mailto:logan.kelly@business.wisconsin.edu">logan.kelly@business.wisconsin.edu</a>
+    &middot;
+    <a href="mailto:logan.kelly@uwrf.edu">logan.kelly@uwrf.edu</a></p>
+    <p><b>Taylor Mueller</b> &middot; Student AI Consultant, Small Business AI Center</p>
+    <p>Driftless Pantry, LLC is a synthetic business. The ledger is generated
+    data, built so the answers are known and the forecasts can be scored.</p>
+  </footer>
+</div>

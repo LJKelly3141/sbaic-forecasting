@@ -1,0 +1,70 @@
+# R
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Quarto render output
+slides/webinar_files/
+handout/handout_files/
+**/*_files/
+
+# OS
+.DS_Store
+
+# Microsoft Word lock files
+~$*.docx
+~$*.doc
+~$*.xlsx
+
+# Claude Code local config
+.claude/
+
+# Superpowers internal docs
+docs/superpowers/
+
+# ---------------------------------------------------------------------------
+# NOT FOR PUBLICATION. This repo is public and serves the audience download.
+# Everything below is internal presenter or working material.
+# ---------------------------------------------------------------------------
+
+# Candid verbal review of the deck
+Driftless Pantry Forecasting Presentation*.txt
+
+# Internal working documents
+BRIEF.md
+CLAUDE.md
+prep/
+marketing/
+briefings/
+archive/
+
+# Presenter-only demo scripts (the handouts carry the audience versions)
+demo/prompts.md
+demo/demo-plan.txt
+demo/optional-extensions/
+demo/reference-outputs/
+
+# Build artifacts. The distributable copy lives in docs/ as the zip.
+slides/webinar.html
+handout/*.pdf
+handout/*.tex
+
+# Slide SOURCE carries every speaker note in plain text. Publishing it would
+# undo the note-stripping that build_release.py does to the distributed deck.
+# The rendered, stripped deck ships inside docs/*.zip instead.
+slides/
+
+# Presenter answer key. Anyone can regenerate it with generate_gl.py.
+data-pipeline/_truth_monthly.csv
+
+# The generator writes the ledger next to itself; demo/ holds the canonical copy.
+data-pipeline/General_Ledger_Driftless_Pantry_Aug2021_Jul2026.CSV
+
+# R project file
+*.Rproj
+
+# The project README documents the internal working tree (prep/, BRIEF.md,
+# marketing/, briefings/) none of which is published. Left local rather than
+# overwritten. docs/index.html is the public front door.
+README.md
